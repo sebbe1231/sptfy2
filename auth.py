@@ -32,7 +32,7 @@ class SpotifyAPI:
         user-library-read 
         user-read-email"""
 
-        self.redirect_uri = "http://localhost:8080"
+        self.redirect_uri = "http://127.0.0.1:8080"
         self.client_id = client_id
         self.client_secret = client_secret
         self.token_url = "https://accounts.spotify.com/authorize?"

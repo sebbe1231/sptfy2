@@ -3,7 +3,7 @@ import base64
 import auth
 import helpers
 import asyncio
-from screens import playlistScreen, homeScreen
+from screens.homeScreen import *
 from os import environ
 from textual.app import App, ComposeResult
 from textual.color import Color
@@ -71,6 +71,10 @@ class Sptfy(App):
         else:
             self.run_worker(self.reauth_worker())
 
+    async def on_ready(self):
+        if self.spotify_api.has_token():
+            self.run_worker(self.playback_worker())
+
     
     # App toggle darkmode function
     def action_toggle_dark(self) -> None:
@@ -93,14 +97,20 @@ class Sptfy(App):
     # WORKERS FOR SPTFY
     ###############################
 
+    # Playback worker
+    async def playback_worker(self):
+        while True:
+            await self.refresh_front_page()
+            await asyncio.sleep(5)
+
     # Reauth worker
     async def reauth_worker(self):
         if self.spotify_api.get_token_tl() <= 0:
             self.spotify_api.reauth()
-            self.query_one(DevicesWidget).devices = Sptfy().spotify_api.get_devices()["devices"]
+            self.query_one(DevicesWidget).devices = self.spotify_api.get_devices()["devices"]
             await self.get_playlists()
         else:
-            self.query_one(DevicesWidget).devices = Sptfy().spotify_api.get_devices()["devices"]
+            self.query_one(DevicesWidget).devices = self.spotify_api.get_devices()["devices"]
             await self.get_playlists()
             await asyncio.sleep(self.spotify_api.get_token_tl())
 
@@ -139,6 +149,7 @@ class Sptfy(App):
         
         else:
             self.run_worker(self.reauth_worker())
+            self.run_worker(self.playback_worker())
             self.app.pop_screen()
             self.notify("Authentication Successful!")
             
