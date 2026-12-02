@@ -4,6 +4,7 @@ import auth
 import helpers
 import asyncio
 from screens.homeScreen import *
+from screens import playlistScreen
 from os import environ
 from textual.app import App, ComposeResult
 from textual.color import Color
@@ -28,7 +29,7 @@ class Sptfy(App):
 
     BINDINGS = [("d", "toggle_dark", "Toggle dark mode")]
 
-    MODES = {
+    SCREENS = {
         "playlist": playlistScreen.PlaylistScreen
     }
 
@@ -44,6 +45,13 @@ class Sptfy(App):
 
     async def refresh_front_page(self):
         res = self.spotify_api.get_playback()
+
+        if res.status_code == 204:
+            self.is_playing = False
+            return
+
+        res = res.json()
+        self.is_playing = True
 
         self.query_one(SongDisplay).song_name = f"{res["item"]["name"]} - {res["item"]["artists"][0]["name"]}"
 
@@ -71,10 +79,7 @@ class Sptfy(App):
         else:
             self.run_worker(self.reauth_worker())
 
-    async def on_ready(self):
-        if self.spotify_api.has_token():
-            self.run_worker(self.playback_worker())
-
+        self.prog_worker = self.run_worker(self.progress_worker())
     
     # App toggle darkmode function
     def action_toggle_dark(self) -> None:
@@ -121,7 +126,7 @@ class Sptfy(App):
     
     # Song progrss worker, run and cancel on play and pause
     async def progress_worker(self):
-        while True:
+        while self.is_playing:
             self.song_prog = self.song_prog + datetime.timedelta(seconds=1)
             self.query_one(SongProgress).song_prog_length = [self.song_length, self.song_prog]
 
@@ -172,7 +177,8 @@ class Sptfy(App):
 
         self.query_one("#play-btn").add_class("hide")
         self.query_one("#pause-btn").remove_class("hide")
-        self.prog_worker = self.run_worker(self.progress_worker())
+        # self.prog_worker = self.run_worker(self.progress_worker())
+        self.is_playing = True
 
 
     @on(Button.Pressed, "#pause-btn")
@@ -186,7 +192,8 @@ class Sptfy(App):
 
         self.query_one("#pause-btn").add_class("hide")
         self.query_one("#play-btn").remove_class("hide")
-        self.prog_worker.cancel()
+        # self.prog_worker.cancel()
+        self.is_playing = False
 
 
     @on(Button.Pressed, "#back-btn")

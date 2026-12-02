@@ -1,0 +1,23 @@
+[project]
+name = "sptfy2"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "sebbe1231", email = "sebbeb04@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "ascii-magic>=2.7.5",
+    "requests>=2.34.2",
+    "rich-pixels>=3.0.1",
+    "textual>=8.2.8",
+    "textual-dev>=1.8.0",
+]
+
+[project.scripts]
+sptfy2 = "sptfy2:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

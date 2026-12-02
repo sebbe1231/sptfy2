@@ -200,7 +200,7 @@ class SpotifyAPI:
         
         return req
 
-    def get_playback(self) -> dict:
+    def get_playback(self) -> requests.Response:
         token = self.access_token["access_token"]
 
         header = {
@@ -212,7 +212,7 @@ class SpotifyAPI:
 
         req = requests.get(url=url, headers=header)
 
-        return req.json()
+        return req
     
     def pause_playback(self) -> None:
         """Pause playback"""
@@ -267,6 +267,8 @@ class SpotifyAPI:
         print(url)
         
         req = requests.get(url=url, headers=header).json()
+
+        print(req)
 
         playlists_gotten = 50
 
